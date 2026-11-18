@@ -1,3 +1,4 @@
+//job management. managing jobs through the application's API
 package com.fluxgrid.fluxgrid.service;
 
 import com.fluxgrid.fluxgrid.dto.JobRequestDTO;

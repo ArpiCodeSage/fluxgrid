@@ -46,8 +46,29 @@ public class Job {
 
     @Column(columnDefinition="TEXT")
     private String lastError;
-    
+    private String workerId;
+    private Instant claimedAt;
+    private Instant leaseExpiresAt;
+        public String getWorkerId() {
+        return workerId;
+    }
 
+    public Instant getClaimedAt() {
+        return claimedAt;
+    }
+
+    public Instant getLeaseExpiresAt() {
+        return leaseExpiresAt;
+    }
+
+    public void claim(String workerId, Instant now, Instant leaseExpiresAt) {
+        this.status = JobStatus.RUNNING;
+        this.workerId = workerId;
+        this.claimedAt = now;
+        this.startedAt = now;
+        this.leaseExpiresAt = leaseExpiresAt;
+        this.attempts = this.attempts + 1;
+    }
     protected Job(){
 
     }
