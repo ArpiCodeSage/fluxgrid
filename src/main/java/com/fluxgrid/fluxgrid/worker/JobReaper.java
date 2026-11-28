@@ -19,9 +19,14 @@ public class JobReaper {
 
     @Scheduled(fixedDelayString = "${fluxgrid.worker.reaper-interval-ms:10000}")
     public void reap() {
-        int count = executionService.reapExpiredLeases();
-        if (count > 0) {
-            log.warn("Reaper returned {} job(s) with expired leases to PENDING", count);
+        int reaped = executionService.reapExpiredLeases();
+        if (reaped > 0) {
+            log.warn("Reaper returned {} job(s) with expired leases to PENDING", reaped);
+        }
+
+        int cancelled = executionService.cancelBlockedJobs();
+        if (cancelled > 0) {
+            log.warn("Cancelled {} job(s) because a job they depend on failed or was cancelled", cancelled);
         }
     }
 }

@@ -53,4 +53,15 @@ public class JobController {
     public JobResponseDTO cancelJob(@PathVariable UUID id) {
         return jobService.cancelJob(id);
     }
+    @GetMapping("/dead-letter")
+    public PageResponse<JobResponseDTO> listDeadLetter(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return jobService.listJobs(JobStatus.DEAD_LETTER, page, size);
+    }
+
+    @PostMapping("/{id}/replay")
+    public JobResponseDTO replayJob(@PathVariable UUID id) {
+        return jobService.replayJob(id);
+    }
 }

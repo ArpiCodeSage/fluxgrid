@@ -1,7 +1,10 @@
 package com.fluxgrid.fluxgrid.controller;
 
+import com.fluxgrid.fluxgrid.exception.DependencyConflictException;
+import com.fluxgrid.fluxgrid.exception.InvalidDependencyException;
 import com.fluxgrid.fluxgrid.exception.JobNotCancellableException;
 import com.fluxgrid.fluxgrid.exception.JobNotFoundException;
+import com.fluxgrid.fluxgrid.exception.JobNotReplayableException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -32,6 +35,21 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(JobNotCancellableException.class)
     public ProblemDetail handleNotCancellable(JobNotCancellableException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(JobNotReplayableException.class)
+    public ProblemDetail handleNotReplayable(JobNotReplayableException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidDependencyException.class)
+    public ProblemDetail handleInvalidDependency(InvalidDependencyException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(DependencyConflictException.class)
+    public ProblemDetail handleDependencyConflict(DependencyConflictException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
     }
 }
