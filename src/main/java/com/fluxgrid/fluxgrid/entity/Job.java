@@ -44,6 +44,8 @@ public class Job {
     @Column(nullable=false)
     private int attempts=0;
 
+    private Instant nextRunAt; //earliest time a job is eligible to run again
+
     @Column(columnDefinition="TEXT")
     private String lastError;
     private String workerId;
@@ -55,6 +57,9 @@ public class Job {
 
     public Instant getClaimedAt() {
         return claimedAt;
+    }
+        public Instant getNextRunAt() {
+        return nextRunAt;
     }
 
     public Instant getLeaseExpiresAt() {
@@ -71,9 +76,9 @@ public class Job {
     }
     protected Job(){
 
-    }
+    }//because Hibernate cannot guess which values to pass into a customized constructor 
 
-    public Job(String name,JobType type,String payload)
+    public Job(String name,JobType type,String payload)//used by the application. Hibernate ignores this
     {
         this.name=name;
         this.type=type;
@@ -86,6 +91,9 @@ public class Job {
         Instant now=Instant.now();
         createdAt=now;
         updatedAt=now;
+          if (nextRunAt == null) {
+            nextRunAt = now;
+        }
     }
 
     @PreUpdate
