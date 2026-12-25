@@ -4,6 +4,10 @@ A small Airflow/Temporal-style job scheduler. Jobs run on a pool of workers, wor
 jobs, and when a job fails an AI triage step decides what to do: retry, dead-letter, pause or escalate to a human.
 A plain-code policy engine makes the final decision. The LLM only suggests, and the system works with the LLM turned off.
 
+## Demo
+
+[Watch FluxGrid in Action] https://www.youtube.com/watch?v=GC56ntigK7U
+
 ## Architecture
 ```mermaid
 flowchart LR
