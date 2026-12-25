@@ -18,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.fluxgrid.fluxgrid.exception.JobNotReplayableException;
+import com.fluxgrid.fluxgrid.exception.JobNotResumableException;
 
 @Service
 public class JobService {
@@ -89,6 +90,19 @@ public class JobService {
 
         if (updated == 0) {
             throw new JobNotReplayableException(id, job.getStatus());
+        }
+        return JobResponseDTO.from(job);
+    }
+        @Transactional
+    public JobResponseDTO resumeJob(UUID id) {
+        int updated = jobRepository.resumeIfHeld(
+                id, JobStatus.PAUSED, JobStatus.ESCALATED, JobStatus.PENDING, Instant.now());
+
+        Job job = jobRepository.findById(id)
+                .orElseThrow(() -> new JobNotFoundException(id));
+
+        if (updated == 0) {
+            throw new JobNotResumableException(id, job.getStatus());
         }
         return JobResponseDTO.from(job);
     }

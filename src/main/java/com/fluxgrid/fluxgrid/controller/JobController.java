@@ -35,7 +35,10 @@ public class JobController {
                 .created(URI.create("/api/jobs/" + created.id()))
                 .body(created);
     }
-
+    @PostMapping("/{id}/resume")
+    public JobResponseDTO resumeJob(@PathVariable UUID id) {
+        return jobService.resumeJob(id);
+    }
     @GetMapping("/{id}")
     public JobResponseDTO getJob(@PathVariable UUID id) {
         return jobService.getJob(id);

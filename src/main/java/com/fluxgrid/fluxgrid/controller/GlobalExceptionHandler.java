@@ -12,6 +12,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import com.fluxgrid.fluxgrid.exception.JobNotResumableException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -27,7 +28,10 @@ public class GlobalExceptionHandler {
         problem.setProperty("errors", errors);
         return problem;
     }
-
+    @ExceptionHandler(JobNotResumableException.class)
+    public ProblemDetail handleNotResumable(JobNotResumableException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
     @ExceptionHandler(JobNotFoundException.class)
     public ProblemDetail handleNotFound(JobNotFoundException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());

@@ -9,7 +9,7 @@ class RuleBasedClassifierTest {
     private final RuleBasedClassifier classifier = new RuleBasedClassifier();
 
     @Test
-    void timeoutIsTransient() {
+    void timeoutIsTransient() { //It checks whether a timeout is classified as TRANSIENT()
         Classification c = classifier.classify("java.net.SocketTimeoutException: Read timed out", null);
         assertEquals(FailureCategory.TRANSIENT, c.category());
         assertEquals(FailureAction.RETRY, c.recommendedAction());
@@ -18,7 +18,7 @@ class RuleBasedClassifierTest {
     }
 
     @Test
-    void http503IsTransient() {
+    void http503IsTransient() { //a server error status code indicating that the server is temporarily unable to handle a request
         Classification c = classifier.classify("HTTP 503 Service Unavailable", null);
         assertEquals(FailureCategory.TRANSIENT, c.category());
         assertEquals(0.85, c.confidence(), 1e-9);

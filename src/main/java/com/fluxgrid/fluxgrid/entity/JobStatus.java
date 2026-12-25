@@ -6,6 +6,8 @@ public enum JobStatus {
     COMPLETED,
     FAILED,
     CANCELLED,
-    DEAD_LETTER
+    DEAD_LETTER,
+    PAUSED,
+    ESCALATED
     
 }

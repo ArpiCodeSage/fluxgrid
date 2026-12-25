@@ -37,14 +37,14 @@ class FailurePolicyEngineTest {
     }
 
     @Test
-    void ignoresALowConfidenceRecommendation() {
+    void ignoresALowConfidenceRecommendation() { //Checks whether the engine ignores an unreliable LLM recommendation
         FailureDecision d = engine.decide(c(FailureCategory.TRANSIENT, 0.5, FailureAction.DEAD_LETTER), 1, 3);
         assertEquals(FailureAction.RETRY, d.action());
         assertFalse(d.requiresApproval());
     }
 
     @Test
-    void escalatesWhenTheModelWantsToGiveUpOnARetryableJob() {
+    void escalatesWhenTheModelWantsToGiveUpOnARetryableJob() { //Checks what happens when the LLM recommends abandoning a job(with high confidence) that is classified as retryable
         FailureDecision d = engine.decide(c(FailureCategory.TRANSIENT, 0.9, FailureAction.DEAD_LETTER), 1, 3);
         assertEquals(FailureAction.ESCALATE, d.action());
         assertTrue(d.requiresApproval());
