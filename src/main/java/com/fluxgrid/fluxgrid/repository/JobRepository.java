@@ -42,10 +42,22 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("UPDATE Job j SET j.leaseExpiresAt = :leaseUntil, j.updatedAt = :now "
-            + "WHERE j.workerId = :workerId AND j.status = :running")
-    int extendLeases(@Param("workerId") String workerId,
+            + "WHERE j.id = :id AND j.workerId = :workerId AND j.status = :running")
+    int extendLease(@Param("id") UUID id,
+            @Param("workerId") String workerId,
             @Param("running") JobStatus running,
             @Param("leaseUntil") Instant leaseUntil,
+            @Param("now") Instant now);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE Job j SET j.status = :held, j.workerId = null, j.claimedAt = null, "
+            + "j.leaseExpiresAt = null, j.lastError = :error, j.updatedAt = :now "
+            + "WHERE j.id = :id AND j.workerId = :workerId AND j.status = :running")
+    int markHeld(@Param("id") UUID id,
+            @Param("workerId") String workerId,
+            @Param("running") JobStatus running,
+            @Param("held") JobStatus held,
+            @Param("error") String error,
             @Param("now") Instant now);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
@@ -59,6 +71,17 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
             @Param("now") Instant now);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE Job j SET j.status = :pending, j.attempts = 0, j.nextRunAt = :now, "
+            + "j.workerId = null, j.claimedAt = null, j.leaseExpiresAt = null, "
+            + "j.completedAt = null, j.updatedAt = :now "
+            + "WHERE j.id = :id AND j.status IN (:paused, :escalated)")
+    int resumeIfHeld(@Param("id") UUID id,
+            @Param("paused") JobStatus paused,
+            @Param("escalated") JobStatus escalated,
+            @Param("pending") JobStatus pending,
+            @Param("now") Instant now);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = """
             UPDATE jobs j
             SET status = 'CANCELLED',
@@ -68,7 +91,7 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
               AND EXISTS (
                     SELECT 1 FROM job_dependencies d
                     JOIN jobs p ON p.id = d.parent_id
-                    WHERE d.child_id = j.id AND p.status IN ('DEAD_LETTER', 'CANCELLED'))
+                    WHERE d.child_id = j.id AND p.status IN ('DEAD_LETTER', 'CANCELLED')) 
             """, nativeQuery = true)
     int cancelBlockedChildren();
 

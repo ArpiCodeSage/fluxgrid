@@ -4,7 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
 class SecretRedactorTest {
@@ -36,6 +37,21 @@ class SecretRedactorTest {
         String out = SecretRedactor.redact("Authorization failed for key sk-abcdefghijklmnopqrstuvwxyz123456");
         assertFalse(out.contains("sk-abcdefghijklmnopqrstuvwxyz123456"));
         assertTrue(out.contains("[REDACTED_API_KEY]"));
+    }
+        @Test
+    void hugeInputWithoutSpacesStaysFast() {
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+            SecretRedactor.redact("x".repeat(1_000_000));
+            SecretRedactor.redact("a.".repeat(500_000));
+            SecretRedactor.redact("password".repeat(100_000));
+        });
+    }
+
+    @Test
+    void hugeInputIsCutToAFixedSize() {
+        String out = SecretRedactor.redact("x".repeat(1_000_000));
+        assertTrue(out.contains("[TRUNCATED]"));
+        assertTrue(out.length() < 21_000, "length was " + out.length());
     }
 
     @Test
