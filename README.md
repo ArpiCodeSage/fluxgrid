@@ -6,7 +6,7 @@ A plain-code policy engine makes the final decision. The LLM only suggests, and 
 
 ## Demo
 
-[Watch FluxGrid in Action] https://www.youtube.com/watch?v=GC56ntigK7U
+[Watch FluxGrid in Action]  https://www.youtube.com/watch?v=7dpRmqNQC-U
 
 ## Architecture
 ```mermaid

@@ -18,6 +18,8 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
 
     Page<Job> findByStatus(JobStatus status, Pageable pageable);
 
+    long countByStatus(JobStatus status);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("UPDATE Job j SET j.status = :cancelled, j.updatedAt = :now "
             + "WHERE j.id = :id AND j.status = :pending")
